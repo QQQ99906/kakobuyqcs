@@ -1,0 +1,15 @@
+.DS_Store
+**/.DS_Store
+img/FireShot*
+img/image.png
+img/fdfedc5de427d3fe*.png
+img/favicon-source.png
+.tools/
+.tmp*
+.tmp-*/
+*.part
+kakobuyhunt/
+__MACOSX/
+.wrangler/
+*.log
+img/products/

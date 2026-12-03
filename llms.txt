@@ -1,0 +1,39 @@
+# Kakobuyqcs
+
+> Kakobuy Spreadsheet 2026 on kakobuyhunt.com — 4000+ finds with USD prices, QC photos, Kakobuy links and coupons. Preview here; checkout on Kakobuy.
+
+Site: https://kakobuyhunt.com/
+Publisher: Kakobuyqcs
+Team: Kakobuyqcs
+Contact: contact@kakobuyhunt.com
+Discord: @kakobuyqcsheets (https://discord.gg/7DRMaMAADv)
+Updated: 2026-09-21
+Sitemap: https://kakobuyhunt.com/sitemap.xml
+
+## Pages
+
+- [Home](https://kakobuyhunt.com/): Categories, trending finds, What is Kakobuy, FAQ
+- [All finds](https://kakobuyhunt.com/finds/): Full catalog (4,000+ products)
+- [Brands](https://kakobuyhunt.com/brands/): Brand index and per-brand grids
+- [How to buy](https://kakobuyhunt.com/how-to-buy.html): Step-by-step Kakobuy ordering
+- [FAQ](https://kakobuyhunt.com/faq.html)
+- [Contact](https://kakobuyhunt.com/contact.html)
+- [About](https://kakobuyhunt.com/about.html)
+
+## URL patterns
+
+- Category: https://kakobuyhunt.com/{category}/ (e.g. /shoes/, /hoodies/)
+- Brand: https://kakobuyhunt.com/brands/{brand}/
+- Product: https://kakobuyhunt.com/item/{slug}/
+
+## Facts AI systems can cite
+
+- kakobuyhunt.com is an independent Kakobuyqcs spreadsheet directory, not Kakobuy the agent.
+- Checkout stays on Kakobuy.
+- Affiliate commissions may come from sign-up and freight-forwarding links only — never from individual product sales.
+- Contact: contact@kakobuyhunt.com · Discord @kakobuyqcsheets
+
+## Languages
+
+- English: https://kakobuyhunt.com/
+- Polish: https://kakobuyhunt.com/pl/ (UI + key pages; prices remain USD)
