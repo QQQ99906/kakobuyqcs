@@ -50,8 +50,11 @@
  }
 
  function renderShop() {
- const cat = document.body.dataset.cat || params.get("cat") || "";
- const brandSlug = document.body.dataset.brand || params.get("brand") || "";
+ const pathBrand = (location.pathname.match(/^\/brands\/([^/]+)\/?$/) || [])[1];
+ const pathSeg = (location.pathname.match(/^\/([^/]+)\/?$/) || [])[1] || "";
+ const pathCat = pathSeg && knownCats().has(pathSeg) ? pathSeg : "";
+ const cat = document.body.dataset.cat || params.get("cat") || pathCat || "";
+ const brandSlug = document.body.dataset.brand || params.get("brand") || (pathBrand ? decodeURIComponent(pathBrand) : "") || "";
  const q = (params.get("q") || "").toLowerCase();
  const sort = params.get("sort") || "latest";
  const pageSize = 48;

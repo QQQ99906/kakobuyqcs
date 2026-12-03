@@ -1,8 +1,10 @@
-name = "kakobuyhunt"
+name = "kakobuyqcs"
+main = "worker.js"
 compatibility_date = "2026-09-20"
 
-# Static site for kakobuyhunt.com — GitHub repo: qjy0126/kakobuyhunt
+# Pretty URL rewrites for /item/{slug}/, /finds/, /brands/, categories
 [assets]
 directory = "."
+binding = "ASSETS"
 not_found_handling = "none"
 html_handling = "auto-trailing-slash"
