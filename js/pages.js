@@ -410,11 +410,29 @@
  function redirectLegacy() {
   const path = location.pathname;
   const cats = knownCats();
-  // Keep item.html / shop.html / brands.html as working shells while pretty routes
-  // depend on Workers rewrite being deployed.
-  if (/\/item\.html$/i.test(path)) return false;
-  if (/\/shop\.html$/i.test(path)) return false;
-  if (/\/brands\.html$/i.test(path)) return false;
+  if (/\/item\.html$/i.test(path)) {
+   const id = params.get("id");
+   const item = id && KF.products.find((p) => p.id === id);
+   location.replace(item ? KF.itemPath(item) : KF.findsPath());
+   return true;
+  }
+  if (/\/shop\.html$/i.test(path)) {
+   const cat = params.get("cat");
+   const brand = params.get("brand");
+   const next = new URLSearchParams(params);
+   next.delete("cat");
+   next.delete("brand");
+   let dest = KF.findsPath();
+   if (cat) dest = KF.catPath(cat);
+   else if (brand) dest = KF.brandPath(brand);
+   const qs = next.toString();
+   location.replace(dest + (qs ? "?" + qs : ""));
+   return true;
+  }
+  if (/\/brands\.html$/i.test(path)) {
+   location.replace("/brands/");
+   return true;
+  }
   if ((path === "/finds/" || path === "/finds") && params.get("cat")) {
    const cat = params.get("cat");
    if (!cats.has(cat)) return false;

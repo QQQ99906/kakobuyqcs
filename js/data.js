@@ -41,8 +41,9 @@ KF.itemSlug = (p) => {
 };
 
 KF.itemPath = (p) => {
-  // Pretty /item/{slug}/ needs the Workers rewrite deployed; use stable shell URL for now.
-  return "/item.html?id=" + encodeURIComponent(String(p.id || ""));
+  const map = typeof window !== "undefined" && window.KF_SLUGS;
+  const mapped = map && map[String(p.id)];
+  return "/item/" + (mapped || KF.itemSlug(p)) + "/";
 };
 KF.catPath = (slug) => (slug ? "/" + encodeURIComponent(slug) + "/" : "/finds/");
 KF.brandSlug = (name) => KF.slugify(name);
