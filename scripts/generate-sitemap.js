@@ -98,25 +98,15 @@ const body =
 
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), body, "utf8");
 
-// Keep lightweight companion files for debugging / optional submit.
-const pageOnly = entries.filter((e) => !e.includes("/item/"));
-const itemOnly = entries.filter((e) => e.includes("/item/"));
-fs.writeFileSync(
-  path.join(ROOT, "sitemap-pages.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageOnly.join("\n")}\n</urlset>\n`,
-  "utf8"
-);
-fs.writeFileSync(
-  path.join(ROOT, "sitemap-items.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itemOnly.join("\n")}\n</urlset>\n`,
-  "utf8"
-);
+// Remove legacy split sitemaps so Search Console stops fetching them.
+for (const legacy of ["sitemap-pages.xml", "sitemap-items.xml"]) {
+  const legacyPath = path.join(ROOT, legacy);
+  if (fs.existsSync(legacyPath)) fs.unlinkSync(legacyPath);
+}
 
 console.log(JSON.stringify({
   origin: ORIGIN,
   lastmod: TODAY,
   total: entries.length,
-  pages: pageOnly.length,
-  items: itemOnly.length,
   bytes: Buffer.byteLength(body),
 }, null, 2));

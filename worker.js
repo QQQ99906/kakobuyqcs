@@ -49,8 +49,13 @@ export default {
       return env.ASSETS.fetch(assetRequest(request, url, "/shop.html"));
     }
 
+    // Legacy split sitemaps removed — only /sitemap.xml is canonical.
+    if (/^\/sitemap-(pages|items)(-[a-z0-9]+)?\.xml$/i.test(path)) {
+      return new Response("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+
     // Ensure sitemap XML is served with explicit headers for Googlebot.
-    if (/^\/sitemap(-[a-z0-9]+)?\.xml$/i.test(path)) {
+    if (/^\/sitemap\.xml$/i.test(path)) {
       const res = await env.ASSETS.fetch(request);
       if (res.status === 404) return res;
       const headers = new Headers(res.headers);
