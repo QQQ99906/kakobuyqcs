@@ -17,11 +17,14 @@ KF.asset = (path) => {
  const s = String(path || "");
  if (!s || /^https?:\/\//i.test(s)) return s;
  const clean = s.replace(/^\.\//, "").replace(/^\//, "");
- // Product photos are hosted on GitHub (Workers asset limits can't hold 10k+ images).
- if (clean.startsWith("img/products/")) {
-  return "https://cdn.jsdelivr.net/gh/QQQ99906/kakobuyqcs@main/" + clean;
- }
  return "/" + clean;
+};
+
+// Fallback when a product photo is missing on Workers (also used by <img onerror>).
+KF.productImgFallback = (path) => {
+ const clean = String(path || "").replace(/^\.\//, "").replace(/^\//, "");
+ if (!clean.startsWith("img/products/")) return "";
+ return "https://raw.githubusercontent.com/QQQ99906/kakobuyqcs/main/" + clean;
 };
 
 KF.slugify = (text) => String(text || "")

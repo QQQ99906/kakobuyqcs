@@ -106,9 +106,12 @@
  }
 
  function productCard(p) {
+ const src = KF.asset(p.image);
+ const fb = KF.productImgFallback(p.image);
+ const onerr = fb ? ` onerror="this.onerror=null;this.src='${fb}'"` : "";
  return `
  <a class="product-card" href="${KF.itemPath(p)}" data-id="${p.id}">
- <span class="thumb"><img src="${KF.asset(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" /></span>
+ <span class="thumb"><img src="${src}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async"${onerr} /></span>
  <span class="body">
  <h3>${escapeHtml(p.title)}</h3>
  <b class="price">${KF.money(p.price)}</b>

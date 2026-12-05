@@ -8,9 +8,10 @@ $count = 0
 foreach ($f in $files) {
   $t = [IO.File]::ReadAllText($f.FullName)
   $orig = $t
-  $t = [regex]::Replace($t, 'src="(?:\.\./)+img/products/', ('src="' + $cdn))
-  $t = $t.Replace('src="/img/products/', ('src="' + $cdn))
-  $t = $t.Replace('src="img/products/', ('src="' + $cdn))
+  # Prefer same-origin product images (Workers now hosts them); keep item.html links.
+  $t = $t.Replace(('src="' + $cdn), 'src="/img/products/')
+  $t = [regex]::Replace($t, 'src="(?:\.\./)+img/products/', 'src="/img/products/')
+  $t = $t.Replace('src="img/products/', 'src="/img/products/')
   $t = [regex]::Replace($t, 'href="/item/[^"]+/"(\s+data-id="(p-\d+)")', 'href="/item.html?id=$2"$1')
   $t = [regex]::Replace($t, '(data-id="(p-\d+)")(\s+)href="/item/[^"]+/"', '$1$2href="/item.html?id=$2"')
   if ($t -ne $orig) {

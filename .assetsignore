@@ -1,3 +1,14 @@
-.git
+# Product photos are served from GitHub via jsDelivr (Workers free asset limits).
+img/products/**
+.tools/**
 .git/**
-**/.DS_Store
+.tmp*
+*.log
+kakobuyhunt/**
+__MACOSX/**
+.xlsx
+*.xlsx
+scripts/**
+agent-transcripts/**
+node_modules/**
+.wrangler/**

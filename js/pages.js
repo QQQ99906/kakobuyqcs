@@ -125,15 +125,18 @@
  $("#item-title").textContent = item.title;
  $("#item-price").textContent = KF.money(item.price);
 
- const local = KF.asset(item.image || ((item.gallery && item.gallery[0]) || ""));
+ const imagePath = item.image || ((item.gallery && item.gallery[0]) || "");
+ const local = KF.asset(imagePath);
+ const fallback = KF.productImgFallback(imagePath);
  const gallery = [local];
  let photo = 0;
  const main = $("#item-main");
  main.src = local;
  main.alt = item.title;
  main.addEventListener("error", () => {
- if (main.getAttribute("src") !== local) {
- main.src = local;
+ if (fallback && !main.dataset.fb) {
+ main.dataset.fb = "1";
+ main.src = fallback;
  }
  });
 
