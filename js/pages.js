@@ -198,6 +198,13 @@
  location.replace(KF.findsPath());
  return;
  }
+ // Always prefer SEO URL with brand/product name in the path.
+ const pretty = KF.itemPath(item);
+ const onPretty = /^\/item\/[^/]+\/?$/i.test(location.pathname);
+ if (!onPretty || params.get("id")) {
+  location.replace(pretty);
+  return;
+ }
  const brand = KF.productBrand(item);
  applyItemSeo(item, brand);
  $("#item-title").textContent = item.title;
@@ -410,9 +417,11 @@
  function redirectLegacy() {
   const path = location.pathname;
   const cats = knownCats();
-  if (/\/item\.html$/i.test(path)) {
+  // /item?id= and /item.html?id= → /item/{brand-product-slug}/
+  if (/\/item\.html$/i.test(path) || /^\/item\/?$/i.test(path)) {
    const id = params.get("id");
-   const item = id && KF.products.find((p) => p.id === id);
+   if (!id) return false;
+   const item = KF.products.find((p) => p.id === id);
    location.replace(item ? KF.itemPath(item) : KF.findsPath());
    return true;
   }

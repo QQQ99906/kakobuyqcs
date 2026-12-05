@@ -28,6 +28,11 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // /item?id=p-xxx and /item/ → item shell (JS redirects to /item/{slug}/)
+    if (path === "/item" || path === "/item/") {
+      return env.ASSETS.fetch(assetRequest(request, url, "/item.html"));
+    }
+
     if (/^\/item\/[^/]+\/?$/.test(path)) {
       return env.ASSETS.fetch(assetRequest(request, url, "/item.html"));
     }

@@ -20,7 +20,20 @@ function slugify(text) {
 
 function itemSlug(p) {
   const id = String(p.id || "").replace(/^p-/, "");
-  const base = slugify(p.title);
+  const titleSlug = slugify(p.title);
+  const brandSlug = slugify(p.brand || p.collection);
+  let base = titleSlug;
+  if (brandSlug && titleSlug) {
+    const compactTitle = titleSlug.replace(/-/g, "");
+    const compactBrand = brandSlug.replace(/-/g, "");
+    const weak = /^(find|other|na|n-a|unknown|none|louis-vuitton)$/.test(brandSlug) && compactTitle.includes("lv");
+    // Prefix brand when title doesn't already carry it (LV titles already cover Louis Vuitton).
+    if (compactBrand && !compactTitle.includes(compactBrand) && !weak && !/^(find|other|na|n-a|unknown|none)$/.test(brandSlug)) {
+      base = brandSlug + "-" + titleSlug;
+    }
+  } else if (brandSlug && !/^(find|other|na|n-a|unknown|none)$/.test(brandSlug) && !titleSlug) {
+    base = brandSlug;
+  }
   return (base ? base + "-" : "") + id;
 }
 

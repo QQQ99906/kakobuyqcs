@@ -36,7 +36,21 @@ KF.slugify = (text) => String(text || "")
 
 KF.itemSlug = (p) => {
  const id = String((p && p.id) || "").replace(/^p-/, "");
- const base = KF.slugify(p && p.title);
+ const titleSlug = KF.slugify(p && p.title);
+ const brand = typeof KF.productBrand === "function" ? KF.productBrand(p) : String((p && p.collection) || "");
+ const brandSlug = KF.slugify(brand);
+ let base = titleSlug;
+ if (brandSlug && titleSlug) {
+  const compactTitle = titleSlug.replace(/-/g, "");
+  const compactBrand = brandSlug.replace(/-/g, "");
+  const aliases = (KF.brandAliases[brandSlug] || []).map((a) => KF.slugify(a).replace(/-/g, ""));
+  const covered =
+   (compactBrand && compactTitle.includes(compactBrand)) ||
+   aliases.some((a) => a && compactTitle.includes(a));
+  if (!covered) base = brandSlug + "-" + titleSlug;
+ } else if (brandSlug && !titleSlug) {
+  base = brandSlug;
+ }
  return (base ? base + "-" : "") + id;
 };
 
