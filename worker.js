@@ -49,6 +49,17 @@ export default {
       return env.ASSETS.fetch(assetRequest(request, url, "/shop.html"));
     }
 
+    // Ensure sitemap XML is served with explicit headers for Googlebot.
+    if (/^\/sitemap(-[a-z0-9]+)?\.xml$/i.test(path)) {
+      const res = await env.ASSETS.fetch(request);
+      if (res.status === 404) return res;
+      const headers = new Headers(res.headers);
+      headers.set("content-type", "application/xml; charset=utf-8");
+      headers.set("cache-control", "public, max-age=3600");
+      headers.set("x-content-type-options", "nosniff");
+      return new Response(res.body, { status: 200, headers });
+    }
+
     // Product photos: serve from assets, else fall back to GitHub raw.
     if (/^\/img\/products\/[^/]+\.webp$/i.test(path)) {
       const local = await env.ASSETS.fetch(request);
