@@ -115,15 +115,111 @@
  return KF.products.find((p) => KF.itemSlug(p) === slug);
  }
 
+ function upsertMeta(sel, attrs) {
+  const head = document.head;
+  if (!head) return;
+  let el = head.querySelector(sel);
+  if (!el) {
+   const tag = sel.startsWith("link") ? "link" : "meta";
+   el = document.createElement(tag);
+   head.appendChild(el);
+  }
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+ }
+
+ function applyItemSeo(item, brand) {
+  const titleBits = [item.title];
+  if (brand && !new RegExp(brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(item.title)) {
+   titleBits.push(brand);
+  }
+  titleBits.push("Kakobuyqcs Spreadsheet");
+  const pageTitle = titleBits.join(" — ");
+  const cat = KF.catLabel(item.category);
+  const price = KF.money(item.price);
+  const desc = brand
+   ? `${item.title} by ${brand} — ${price} on Kakobuyqcs. Browse ${brand} ${cat.toLowerCase()} finds with QC photos and a working Kakobuy buy link.`
+   : `${item.title} — ${price} on Kakobuyqcs. QC photos, USD price, and a working Kakobuy checkout link.`;
+  const path = KF.itemPath(item);
+  const url = KF.site.origin + path;
+  const imagePath = item.image || ((item.gallery && item.gallery[0]) || "");
+  const image = imagePath
+   ? ( /^https?:\/\//i.test(imagePath) ? imagePath : KF.site.origin + KF.asset(imagePath) )
+   : KF.site.origin + "/img/og.png";
+  const keywords = [item.title, brand, cat, "Kakobuyqcs", "Kakobuy Spreadsheet", "QC photos", brand && `${brand} Kakobuy`]
+   .filter(Boolean)
+   .join(", ");
+
+  document.title = pageTitle;
+  upsertMeta('meta[name="description"]', { name: "description", content: desc });
+  upsertMeta('meta[name="keywords"]', { name: "keywords", content: keywords });
+  upsertMeta('meta[name="robots"]', { name: "robots", content: "index, follow, max-image-preview:large" });
+  upsertMeta('link[rel="canonical"]', { rel: "canonical", href: url });
+  upsertMeta('meta[property="og:type"]', { property: "og:type", content: "product" });
+  upsertMeta('meta[property="og:title"]', { property: "og:title", content: pageTitle });
+  upsertMeta('meta[property="og:description"]', { property: "og:description", content: desc });
+  upsertMeta('meta[property="og:url"]', { property: "og:url", content: url });
+  upsertMeta('meta[property="og:image"]', { property: "og:image", content: image });
+  upsertMeta('meta[property="og:site_name"]', { property: "og:site_name", content: KF.site.name });
+  upsertMeta('meta[name="twitter:card"]', { name: "twitter:card", content: "summary_large_image" });
+  upsertMeta('meta[name="twitter:title"]', { name: "twitter:title", content: pageTitle });
+  upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: desc });
+  upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: image });
+
+  let ld = document.getElementById("item-jsonld");
+  if (!ld) {
+   ld = document.createElement("script");
+   ld.type = "application/ld+json";
+   ld.id = "item-jsonld";
+   document.head.appendChild(ld);
+  }
+  const product = {
+   "@context": "https://schema.org",
+   "@type": "Product",
+   name: item.title,
+   description: desc,
+   image: [image],
+   sku: String(item.id || ""),
+   category: cat,
+   offers: {
+    "@type": "Offer",
+    url,
+    priceCurrency: "USD",
+    price: String(Number(item.price) || 0),
+    availability: "https://schema.org/InStock",
+   },
+  };
+  if (brand) product.brand = { "@type": "Brand", name: brand };
+  ld.textContent = JSON.stringify(product);
+ }
+
  function renderItem() {
  const item = resolveItem();
  if (!item) {
  location.replace(KF.findsPath());
  return;
  }
- document.title = `${item.title} — Kakobuyqcs`;
+ const brand = KF.productBrand(item);
+ applyItemSeo(item, brand);
  $("#item-title").textContent = item.title;
  $("#item-price").textContent = KF.money(item.price);
+
+ const brandRow = $("#item-brand-row");
+ const brandLink = $("#item-brand");
+ const catChip = $("#item-cat");
+ if (brandRow && brandLink) {
+  if (brand) {
+   brandRow.hidden = false;
+   brandLink.textContent = brand;
+   brandLink.href = KF.brandPath(brand);
+   brandLink.setAttribute("aria-label", `${brand} finds`);
+  } else {
+   brandRow.hidden = true;
+  }
+ }
+ if (catChip) {
+  catChip.textContent = KF.catLabel(item.category);
+  catChip.href = KF.catPath(item.category);
+ }
 
  const imagePath = item.image || ((item.gallery && item.gallery[0]) || "");
  const local = KF.asset(imagePath);
@@ -132,7 +228,7 @@
  let photo = 0;
  const main = $("#item-main");
  main.src = local;
- main.alt = item.title;
+ main.alt = brand ? `${brand} ${item.title}` : item.title;
  main.addEventListener("error", () => {
  if (fallback && !main.dataset.fb) {
  main.dataset.fb = "1";
@@ -188,21 +284,41 @@
 
  $("#buy-link").href = KF.kakobuyUrl(item.sourceUrl);
  ensureItemPromo();
+ const brandCrumb = brand
+  ? `<a href="${KF.brandPath(brand)}">${KF.ui.escapeHtml(brand)}</a><span>/</span>`
+  : "";
  fill("crumbs", `
  <a href="/">Home</a><span>/</span>
  <a href="${KF.findsPath()}">All finds</a><span>/</span>
  <a href="${KF.catPath(item.category)}">${KF.catLabel(item.category)}</a><span>/</span>
+ ${brandCrumb}
  <span>${KF.ui.escapeHtml(item.title)}</span>
  `);
- const related = KF.products.filter((p) => p.category === item.category && p.id !== item.id).slice(0, 16);
+
+ // Prefer same-brand finds for internal SEO links; fall back to category.
+ let related = [];
+ if (brand) {
+  const slug = KF.brandSlug(brand);
+  related = KF.products.filter((p) => p.id !== item.id && KF.matchesBrand(p, slug)).slice(0, 16);
+ }
+ if (related.length < 8) {
+  const more = KF.products
+   .filter((p) => p.category === item.category && p.id !== item.id && !related.some((x) => x.id === p.id))
+   .slice(0, 16 - related.length);
+  related = related.concat(more);
+ }
  fill("related-grid", related.map(KF.ui.productCard).join(""));
  const seeAll = $("#related-see-all");
  if (seeAll) {
- seeAll.href = KF.catPath(item.category);
+ seeAll.href = brand ? KF.brandPath(brand) : KF.catPath(item.category);
  seeAll.hidden = related.length === 0;
  }
  const relatedHead = $("#related-heading");
- if (relatedHead) relatedHead.textContent = `More in ${KF.catLabel(item.category)}`;
+ if (relatedHead) {
+  relatedHead.textContent = brand
+   ? `More ${brand} finds`
+   : `More in ${KF.catLabel(item.category)}`;
+ }
 
  const used = new Set([item.id, ...related.map((p) => p.id)]);
  const price = Number(item.price) || 0;

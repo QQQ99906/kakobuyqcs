@@ -2,8 +2,8 @@ window.KF = window.KF || {};
 
 KF.site = {
  name: "Kakobuyqcs",
- domain: "kakobuyhunt.com",
- origin: "https://kakobuyhunt.com",
+ domain: "kakobuyqcs.com",
+ origin: "https://kakobuyqcs.com",
  updated: "September 20, 2026",
  signup: "https://ikako.vip/r/ebf5u",
  email: "contact@kakobuyhunt.com",
@@ -111,6 +111,27 @@ KF.matchesBrand = (p, brandSlug) => {
   return false;
 };
 
+/** Visible brand for a product: spreadsheet collection, else title match. */
+KF.productBrand = (p) => {
+  const col = String((p && p.collection) || "").trim();
+  const weak = !col || /^(find|other|n\/?a|unknown|none)$/i.test(col);
+  if (!weak) {
+    if (/^lv$/i.test(col)) return "Louis Vuitton";
+    if (/^ck$/i.test(col)) return "Calvin Klein";
+    if (/^mlb$/i.test(col)) return "MLB";
+    return col;
+  }
+  const title = String((p && p.title) || "");
+  if (!title) return "";
+  const names = (KF.featuredBrands || []).slice().sort((a, b) => b.length - a.length);
+  for (let i = 0; i < names.length; i++) {
+    const name = names[i];
+    const esc = String(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(?:^|[^a-z0-9])${esc}(?:[^a-z0-9]|$)`, "i").test(title)) return name;
+  }
+  return "";
+};
+
 KF.categories = [
  { slug: "shoes", label: "Shoes" },
  { slug: "jackets", label: "Jackets & Vests" },
@@ -136,6 +157,7 @@ KF.featuredBrands = [
  "Essentials", "Palm Angels", "Yeezy", "Canada Goose", "Gallery Dept", "NOCTA", "Rick Owens",
  "Denim Tears", "Trapstar", "Goyard", "Carhartt", "Hellstar", "Acne Studios", "Arc'teryx",
  "Lacoste", "Rolex", "The North Face", "Cartier", "Sp5der", "Hermes",
+ "Calvin Klein", "Coach", "Chanel", "Ami", "New Balance", "MLB", "Moon Boot",
 ];
 
 KF.faqs = [
@@ -261,9 +283,11 @@ KF.itemName = (p) => String((p && p.title) || "").replace(/\s+/g, " ").trim().sl
 
 KF.gaItem = (p) => {
  if (!p) return [];
+ const brand = KF.productBrand(p);
  return [{
  item_id: String(p.id),
  item_name: KF.itemName(p),
+ item_brand: brand || undefined,
  item_category: p.category || "",
  price: Number(p.price) || 0,
  quantity: 1,
