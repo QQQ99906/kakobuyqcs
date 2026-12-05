@@ -5,7 +5,7 @@ KF.site = {
  domain: "kakobuyhunt.com",
  origin: "https://kakobuyhunt.com",
  updated: "September 20, 2026",
- signup: "https://www.kakobuy.com/register?affcode=9v88f",
+ signup: "https://ikako.vip/r/ebf5u",
  email: "contact@kakobuyhunt.com",
  discordUser: "@kakobuyqcsheets",
  discordUrl: "https://discord.gg/7DRMaMAADv",
@@ -227,7 +227,7 @@ KF.categoryCard = (c) => `
  </a>`;
 
 KF.money = (n) => `$${Number(n || 0).toFixed(2)}`;
-KF.invite = { kakobuy: "9v88f" };
+KF.invite = { kakobuy: "ebf5u" };
 KF.listing = (sourceUrl) => {
   const url = String(sourceUrl || "");
   const weidian = url.match(/itemID=(\d+)/i);

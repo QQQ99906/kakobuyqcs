@@ -164,10 +164,15 @@
  } else if (e.target.id === "overlay") {
  closeAll();
  }
+ const invite = e.target.closest("a[href*='ikako.vip/r/']");
+ if (invite) {
+ KF.track("signup_kakobuy", { link_url: invite.href || "", page_path: location.pathname });
+ return;
+ }
  const kakobuy = e.target.closest("a[href*='kakobuy.com']");
  if (kakobuy) {
  const href = kakobuy.href || "";
- if (/\/register/i.test(href)) {
+ if (/\/register/i.test(href) || /\/r\//i.test(href)) {
  KF.track("signup_kakobuy", { link_url: href, page_path: location.pathname });
  return;
  }
