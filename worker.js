@@ -49,6 +49,24 @@ export default {
       return env.ASSETS.fetch(assetRequest(request, url, "/shop.html"));
     }
 
+    // Product photos: serve from assets, else fall back to GitHub raw.
+    if (/^\/img\/products\/[^/]+\.webp$/i.test(path)) {
+      const local = await env.ASSETS.fetch(request);
+      if (local.status !== 404) return local;
+      const gh = await fetch(
+        "https://raw.githubusercontent.com/QQQ99906/kakobuyqcs/main" + path,
+        { cf: { cacheTtl: 86400, cacheEverything: true } }
+      );
+      if (!gh.ok) return local;
+      return new Response(gh.body, {
+        status: 200,
+        headers: {
+          "content-type": "image/webp",
+          "cache-control": "public, max-age=86400",
+        },
+      });
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
