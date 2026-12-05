@@ -17,6 +17,10 @@ KF.asset = (path) => {
  const s = String(path || "");
  if (!s || /^https?:\/\//i.test(s)) return s;
  const clean = s.replace(/^\.\//, "").replace(/^\//, "");
+ // Product photos are hosted on GitHub (Workers asset limits can't hold 10k+ images).
+ if (clean.startsWith("img/products/")) {
+  return "https://cdn.jsdelivr.net/gh/QQQ99906/kakobuyqcs@main/" + clean;
+ }
  return "/" + clean;
 };
 
@@ -34,9 +38,8 @@ KF.itemSlug = (p) => {
 };
 
 KF.itemPath = (p) => {
-  const map = typeof window !== "undefined" && window.KF_SLUGS;
-  const mapped = map && map[String(p.id)];
-  return "/item/" + (mapped || KF.itemSlug(p)) + "/";
+  // Pretty /item/{slug}/ needs the Workers rewrite deployed; use stable shell URL for now.
+  return "/item.html?id=" + encodeURIComponent(String(p.id || ""));
 };
 KF.catPath = (slug) => (slug ? "/" + encodeURIComponent(slug) + "/" : "/finds/");
 KF.brandSlug = (name) => KF.slugify(name);
